@@ -1,0 +1,57 @@
+name: sync
+
+on:
+  schedule:
+    # every 4 hours at :17 (UTC), off the busy top of the hour
+    - cron: "17 */4 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Print what would be committed and change nothing
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+# a second run waits rather than interrupting one that is mid-commit
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out activity repo
+        uses: actions/checkout@v5
+
+      - name: Check out sync script
+        uses: actions/checkout@v5
+        with:
+          repository: LivBirks/bootdev-activity-sync
+          path: tool
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Configure git
+        run: |
+          git config user.name "${{ vars.GIT_NAME }}"
+          git config user.email "${{ vars.GIT_EMAIL }}"
+
+      - name: Sync
+        env:
+          BOOTDEV_USERNAME: ${{ vars.BOOTDEV_USERNAME }}
+          START_DATE: ${{ vars.START_DATE }}
+          # empty on scheduled runs, which means a real run
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          args=(--repo "$GITHUB_WORKSPACE")
+          if [ -n "$START_DATE" ]; then args+=(--start-date "$START_DATE"); fi
+          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          uv run --project tool/activity-sync tool/activity-sync/main.py "$BOOTDEV_USERNAME" "${args[@]}"
+
+      - name: Push
+        if: inputs.dry_run != true
+        run: git push
