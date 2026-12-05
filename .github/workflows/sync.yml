@@ -24,16 +24,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out activity repo
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Check out sync script
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           repository: LivBirks/bootdev-activity-sync
           path: tool
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@v6
+        uses: astral-sh/setup-uv@v10
+        with:
+          # pinned so a new uv release can't change behaviour between runs
+          version: "0.13.13"
 
       - name: Configure git
         run: |
@@ -50,7 +53,8 @@ jobs:
           args=(--repo "$GITHUB_WORKSPACE")
           if [ -n "$START_DATE" ]; then args+=(--start-date "$START_DATE"); fi
           if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
-          uv run --project tool/activity-sync tool/activity-sync/main.py "$BOOTDEV_USERNAME" "${args[@]}"
+          # --no-dev skips pytest and ruff, --locked fails if uv.lock is out of date
+          uv run --no-dev --locked --project tool/activity-sync tool/activity-sync/main.py "$BOOTDEV_USERNAME" "${args[@]}"
 
       - name: Push
         if: inputs.dry_run != true
