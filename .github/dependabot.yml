@@ -1,0 +1,7 @@
+version: 2
+updates:
+  # keeps the SHA-pinned actions in sync.yml up to date through pull requests
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

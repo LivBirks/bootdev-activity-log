@@ -22,18 +22,20 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    # actions are pinned to commit SHAs, which can't be moved like tags can;
+    # Dependabot opens a PR when a new version comes out
     steps:
       - name: Check out activity repo
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Check out sync script
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: LivBirks/bootdev-activity-sync
           path: tool
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@v10.4.2
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           # pinned so a new uv release can't change behaviour between runs
           version: "0.13.13"
