@@ -33,7 +33,7 @@ jobs:
           path: tool
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@v10
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           # pinned so a new uv release can't change behaviour between runs
           version: "0.13.13"
